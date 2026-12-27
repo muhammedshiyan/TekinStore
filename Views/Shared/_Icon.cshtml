@@ -1,0 +1,16 @@
+@model string
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">@switch (Model)
+{
+    case "search":<text><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></text>break;
+    case "user":<text><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.500 3.800-7 8-7s7.400 2.500 8 7"/></text>break;
+    case "cart":<text><path d="M2.500 4H6l2.300 11h10L20.500 7H6.700"/><circle cx="9.500" cy="19.500" r="1.300"/><circle cx="17" cy="19.500" r="1.300"/></text>break;
+    case "menu":<text><path d="M3 7h18M3 12h18M3 17h18"/></text>break;
+    case "close":<text><path d="M5 5l14 14M19 5L5 19"/></text>break;
+    case "chat":<text><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12.500h5"/></text>break;
+    case "truck":<text><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="1.800"/><circle cx="17.500" cy="18" r="1.800"/></text>break;
+    case "shield":<text><path d="M12 3l8 3v6c0 5-3.500 8-8 9.500C7.500 20 4 17 4 12V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></text>break;
+    case "clock":<text><circle cx="12" cy="12" r="9"/><path d="M12 7v5.500l3.500 2"/></text>break;
+    case "share":<text><path d="M12 15V3.500M7.500 8L12 3.500 16.500 8M5 13v7.500h14V13"/></text>break;
+    case "play":<text><path d="M8 5l11 7-11 7z"/></text>break;
+    case "pin":<text><path d="M12 21.500s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9.500" r="2.500"/></text>break;
+}</svg>

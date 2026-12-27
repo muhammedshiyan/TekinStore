@@ -1,0 +1,27 @@
+@{ ViewData["Title"] = "Fitting guide"; var s = Settings.Value; }
+<section class="wrap page guide">
+    <h1>Fitting guide</h1><p class="lead">Measure first, then order. If you're replacing a lock, take the old one out and measure that.</p>
+    <div class="guide-grid">
+        <figure class="panel"><svg viewBox="0 0 420 460" role="img" aria-label="Diagram of a door with a handle set, showing backset, lock centres and door thickness">
+            <rect x="60" y="20" width="300" height="420" fill="#e9eaeb"/><rect x="336" y="20" width="24" height="420" fill="#c7cacd"/><rect x="222" y="92" width="56" height="276" rx="4" fill="#8f9498"/><rect x="106" y="150" width="156" height="30" rx="6" fill="#5c6166"/><circle cx="250" cy="276" r="10" fill="#131416"/><rect x="246" y="280" width="8" height="28" rx="4" fill="#131416"/>
+            <g stroke="#d0151d" stroke-width="2.500" fill="none"><path d="M250 276V400M336 276V400M250 392H336M250 165H312M250 276H312M304 165V276M336 40V12M360 40V12M336 20H360"/></g>
+            <g font-family="Archivo, sans-serif" font-size="16" font-weight="700" fill="#131416"><text x="258" y="418">Backset</text><text x="318" y="226">Centres</text><text x="250" y="16">Thickness</text></g></svg></figure>
+        <ol class="measure-list">
+            <li><h2>Door thickness</h2><p>Close a ruler on the edge of the door. This decides the cylinder and screw length.</p></li>
+            <li><h2>Backset</h2><p>Measure from the edge of the door to the centre of the keyhole.</p></li>
+            <li><h2>Lock centres</h2><p>Measure from the pivot of the lever down to the centre of the keyhole.</p></li>
+            <li><h2>Door hand</h2><p>Stand on the side the door opens towards. Hinges on the left means a left-hand door.</p></li>
+        </ol>
+    </div>
+    <h2 class="mark">Fitting the lock</h2>
+    <ol class="fit-steps">
+        <li><strong>Mark up.</strong> Hold the lock case against the door edge at handle height and draw round it.</li>
+        <li><strong>Cut the pocket.</strong> Drill a line of holes to the depth of the case, then square it with a chisel.</li>
+        <li><strong>Drill through.</strong> Mark and drill the lever and keyhole positions from both faces, so the wood doesn't split.</li>
+        <li><strong>Set the case.</strong> Slide it in, recess the faceplate until it sits flush, and screw it in.</li>
+        <li><strong>Fit the plates.</strong> Pass the square bar through, add the cylinder and plates, and tighten the screws by hand.</li>
+        <li><strong>Test it open.</strong> Turn the key and lever with the door open before you close it, then fit the strike plate to the frame.</li>
+    </ol>
+    <p class="alert">Not used to cutting doors? Ask a carpenter. A pocket cut in the wrong place weakens the door.</p>
+    <a class="btn btn-red" href="@s.WhatsAppLink("Hello Tekin, can you check which lock fits my door? I'll send a photo.")" target="_blank" rel="noopener">Send us a photo to check</a>
+</section>

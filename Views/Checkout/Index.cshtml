@@ -1,0 +1,36 @@
+@model CheckoutPage
+@{
+    ViewData["Title"] = "Checkout";
+    string[] states = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"];
+}
+<section class="wrap page">
+    <h1>Checkout</h1>
+    <div class="checkout">
+        <form method="post" asp-antiforgery="true" class="form" data-once>
+            <div asp-validation-summary="ModelOnly" class="alert"></div>
+            <h2>Where should we send it?</h2>
+            <div class="two"><div><label asp-for="Form.Name">Name</label><input asp-for="Form.Name" autocomplete="name"><span asp-validation-for="Form.Name" class="field-error"></span></div>
+            <div><label asp-for="Form.Phone">Mobile number</label><input asp-for="Form.Phone" type="tel" autocomplete="tel" inputmode="tel"><span asp-validation-for="Form.Phone" class="field-error"></span></div></div>
+            <label asp-for="Form.Address">House or shop, street and area</label><input asp-for="Form.Address" autocomplete="street-address"><span asp-validation-for="Form.Address" class="field-error"></span>
+            <div class="three"><div><label asp-for="Form.City">Town or city</label><input asp-for="Form.City" autocomplete="address-level2"><span asp-validation-for="Form.City" class="field-error"></span></div>
+            <div><label asp-for="Form.State">State</label><select asp-for="Form.State" autocomplete="address-level1">@foreach (var st in states) {<option>@st</option>}</select></div>
+            <div><label asp-for="Form.Pincode">Pincode</label><input asp-for="Form.Pincode" autocomplete="postal-code" inputmode="numeric" maxlength="6"><span asp-validation-for="Form.Pincode" class="field-error"></span></div></div>
+            <div class="two"><div><label asp-for="Form.Email">Email <i>optional</i></label><input asp-for="Form.Email" type="email" autocomplete="email"><span asp-validation-for="Form.Email" class="field-error"></span></div>
+            <div><label asp-for="Form.Gstin">GSTIN <i>optional, for a business bill</i></label><input asp-for="Form.Gstin" maxlength="15"><span asp-validation-for="Form.Gstin" class="field-error"></span></div></div>
+            <label asp-for="Form.Notes">Anything we should know? <i>optional</i></label><textarea asp-for="Form.Notes" rows="2"></textarea>
+            <h2>How will you pay?</h2>
+            <div class="pays">
+                <label><input type="radio" asp-for="Form.Payment" value="CashOnDelivery"><span><strong>Cash on delivery</strong>Pay when the parcel reaches you.</span></label>
+                <label><input type="radio" asp-for="Form.Payment" value="BankOrUpi"><span><strong>UPI or bank transfer</strong>We'll call to confirm and share the payment details.</span></label>
+            </div>
+            <button class="btn btn-red btn-wide">Place order, @India.Rupees(Model.Cart.Total)</button>
+            <p class="hint">By placing the order you accept our <a href="/policies/terms">terms</a> and <a href="/policies/returns">returns policy</a>.</p>
+        </form>
+        <aside class="panel summary" aria-label="Order summary">
+            <h2>Your order</h2>
+            <ul>@foreach (var l in Model.Cart.Lines) {<li><span>@l.Quantity × @l.Variant.Product.Name<small>@Finishes.Name(l.Variant.Finish)</small></span><strong>@India.Rupees(l.Total)</strong></li>}</ul>
+            <dl class="sums"><div><dt>Subtotal</dt><dd>@India.Rupees(Model.Cart.Subtotal)</dd></div>@if (Model.Cart.Discount > 0) {<div><dt>Offer @Model.Cart.Coupon!.Code</dt><dd>−@India.Rupees(Model.Cart.Discount)</dd></div>}<div><dt>Delivery</dt><dd>@(Model.Cart.Shipping == 0 ? "Free" : India.Rupees(Model.Cart.Shipping))</dd></div><div class="sum-total"><dt>Total</dt><dd>@India.Rupees(Model.Cart.Total)</dd></div></dl>
+            <a href="/cart">Change cart</a>
+        </aside>
+    </div>
+</section>

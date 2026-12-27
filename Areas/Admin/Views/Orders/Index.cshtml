@@ -1,0 +1,6 @@
+@model List<Order>
+@{ ViewData["Title"] = "Orders"; var current = ViewData["Status"] as OrderStatus?; var q = ViewData["Q"] as string; }
+<h1>Orders</h1>
+<nav class="tabs" aria-label="Status"><a href="/admin/orders" aria-current="@(current is null ? "page" : null)">All</a>@foreach (var s in Enum.GetValues<OrderStatus>()) {<a href="/admin/orders?status=@s" aria-current="@(current == s ? "page" : null)">@s</a>}</nav>
+<section class="box"><form class="inline" method="get">@if (current is not null) {<input type="hidden" name="status" value="@current">}<label class="sr" for="oq">Find an order</label><input id="oq" name="q" value="@q" placeholder="Number, name or phone"><button class="btn btn-dark btn-s">Find</button></form>
+@if (Model.Count == 0) {<p style="margin-top:18px">No orders here.</p>} else {<div class="scroll"><table><tr><th>Order</th><th>Placed</th><th>Customer</th><th>Phone</th><th>Status</th><th class="n">Total</th></tr>@foreach (var o in Model) {<tr><td><a href="/admin/orders/@o.Id">@o.Number</a></td><td>@India.Stamp(o.CreatedUtc)</td><td>@o.Name, @o.City</td><td>@o.Phone</td><td><span class="status status-@o.Status.ToString().ToLowerInvariant()">@o.Status</span></td><td class="n">@India.Rupees(o.Total)</td></tr>}</table></div>}</section>

@@ -1,0 +1,3 @@
+@model int
+@{ ViewData["Title"] = Model == 404 ? "Page not found" : Model == 429 ? "Too many tries" : "Something went wrong"; }
+<section class="wrap page narrow empty"><h1>@(Model == 404 ? "This door doesn't open" : Model == 429 ? "Too many tries" : "Something went wrong")</h1><p>@(Model == 404 ? "The page has moved or never existed." : Model == 429 ? "Wait a minute, then try again." : "Go back and try again. If it keeps happening, call us and we'll take your order by phone.")</p><div class="btns"><a class="btn btn-red" href="/shop">See all locks</a><a class="btn btn-line" href="/">Home</a></div></section>

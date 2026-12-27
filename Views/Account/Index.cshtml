@@ -1,0 +1,13 @@
+@model AppUser
+@{ ViewData["Title"] = "Your account"; var orders = (List<Order>)ViewData["Orders"]!; }
+<section class="wrap page narrow">
+    <div class="page-head row"><h1>Hello, @Model.Name</h1><form method="post" asp-antiforgery="true" action="/account/logout"><button class="btn btn-line btn-s">Sign out</button></form></div>
+    <h2>Your orders</h2>
+    @if (orders.Count == 0) {<div class="empty"><p>No orders yet. Orders you place while signed in show up here.</p><a class="btn btn-red" href="/shop">See all locks</a></div>}
+    @foreach (var o in orders)
+    {
+        <article class="panel order"><header><strong>@o.Number</strong><span class="status status-@o.Status.ToString().ToLowerInvariant()">@o.Status</span><time>@India.Stamp(o.CreatedUtc)</time></header>
+        <ul class="mini">@foreach (var i in o.Items) {<li><span>@i.Quantity × @i.ProductName, @i.FinishName</span><strong>@India.Rupees(i.UnitPrice * i.Quantity)</strong></li>}</ul>
+        <p><strong>Total @India.Rupees(o.Total)</strong>@if (!string.IsNullOrEmpty(o.Courier)) {<text>. Sent with @o.Courier @o.TrackingNumber</text>}</p></article>
+    }
+</section>

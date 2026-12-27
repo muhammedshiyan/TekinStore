@@ -1,0 +1,9 @@
+@model Order
+@{ ViewData["Title"] = "Order placed"; var s = Settings.Value; }
+<section class="wrap page narrow">
+    <h1>Order placed. Thank you, @Model.Name.</h1>
+    <div class="panel big-number"><span>Order number</span><strong>@Model.Number</strong><p>Keep this. You need it with your mobile number to track the order.</p></div>
+    <p>@(Model.Payment == PaymentMethod.CashOnDelivery ? $"Pay {India.Rupees(Model.Total)} in cash when it arrives." : $"We'll call you to confirm and share the details to pay {India.Rupees(Model.Total)}.")</p>
+    <ul class="mini">@foreach (var i in Model.Items) {<li><span>@i.Quantity × @i.ProductName, @i.FinishName</span><strong>@India.Rupees(i.UnitPrice * i.Quantity)</strong></li>}</ul>
+    <div class="btns"><a class="btn btn-red" href="/track-order">Track order</a><a class="btn btn-line" href="@s.WhatsAppLink($"Hello Tekin, I've placed order {Model.Number}.")" target="_blank" rel="noopener">Message us on WhatsApp</a></div>
+</section>

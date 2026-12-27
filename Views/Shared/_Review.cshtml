@@ -1,0 +1,2 @@
+@model Review
+<article class="review"><p class="stars" role="img" aria-label="@Model.Rating out of 5"><span aria-hidden="true">@(new string('★', Model.Rating))<i>@(new string('★', 5 - Model.Rating))</i></span></p><p>@Model.Body</p><footer><strong>@Model.Name</strong>@if (Model.IsVerified) {<span>Verified buyer</span>}@if (Model.Product is not null) {<span>@Model.Product.Name</span>}</footer></article>

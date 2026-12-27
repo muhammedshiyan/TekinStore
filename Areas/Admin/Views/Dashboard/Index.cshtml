@@ -1,0 +1,8 @@
+@model DashboardPage
+@{ ViewData["Title"] = "Today"; }
+<h1>Today</h1>
+<div class="stats"><a href="/admin/orders?status=Placed"><strong>@Model.ToConfirm</strong><span>Orders to confirm</span></a><a href="/admin/orders?status=Confirmed"><strong>@Model.ToDispatch</strong><span>Orders to dispatch</span></a><a href="/admin/enquiries"><strong>@Model.Enquiries</strong><span>Open enquiries</span></a><a href="/admin/reviews"><strong>@Model.Reviews</strong><span>Reviews to check</span></a><div><strong>@India.Rupees(Model.Sales30)</strong><span>From @Model.Orders30 @(Model.Orders30 == 1 ? "order" : "orders") in 30 days</span></div></div>
+<div class="cols">
+<section class="box"><h2>Latest orders</h2>@if (Model.Recent.Count == 0) {<p>No orders yet.</p>} else {<div class="scroll"><table><tr><th>Order</th><th>Customer</th><th>Status</th><th class="n">Total</th></tr>@foreach (var o in Model.Recent) {<tr><td><a href="/admin/orders/@o.Id">@o.Number</a></td><td>@o.Name, @o.City</td><td><span class="status status-@o.Status.ToString().ToLowerInvariant()">@o.Status</span></td><td class="n">@India.Rupees(o.Total)</td></tr>}</table></div>}</section>
+<section class="box"><h2>Running low</h2>@if (Model.LowStock.Count == 0) {<p>Everything has more than 5 in stock.</p>} else {<table><tr><th>Lock</th><th class="n">Left</th></tr>@foreach (var v in Model.LowStock) {<tr><td><a href="/admin/products/@v.ProductId">@v.Product.Name</a>, @Finishes.Name(v.Finish)</td><td class="n">@v.Stock</td></tr>}</table>}</section>
+</div>

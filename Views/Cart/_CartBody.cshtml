@@ -1,0 +1,47 @@
+@model CartView
+@{ var message = ViewData["Message"] as string; }
+<div data-count="@Model.Count">
+@if (message is not null) {<p class="alert" role="alert">@message</p>}
+@if (Model.Lines.Count == 0)
+{
+    <div class="empty"><h3>Nothing in your cart yet</h3><p>Pick a handle set and it will show up here.</p><a class="btn btn-red" href="/shop">See all locks</a></div>
+}
+else
+{
+    <ul class="lines">
+    @foreach (var l in Model.Lines)
+    {
+        var p = l.Variant.Product;
+        <li>
+            <a class="thumb" href="/products/@p.Slug?finish=@l.Variant.Finish" tabindex="-1" aria-hidden="true">@if (p.Images.OrderBy(i => i.SortOrder).FirstOrDefault() is { } img) {<img src="@img.Path" alt="">} else {@LockDrawing.Svg(new LockArt(p.LeverStyle, p.Keyhole, l.Variant.Finish, p.PackQuantity))}</a>
+            <div class="line-main"><a href="/products/@p.Slug?finish=@l.Variant.Finish"><strong>@p.Name</strong></a><span>@Finishes.Name(l.Variant.Finish)</span>
+                <div class="qty">
+                    <form action="/cart/set" method="post" asp-antiforgery="true" data-cart-form><input type="hidden" name="variantId" value="@l.Variant.Id"><input type="hidden" name="quantity" value="@(l.Quantity - 1)"><button aria-label="One less @p.Name">−</button></form>
+                    <span aria-label="Quantity">@l.Quantity</span>
+                    <form action="/cart/set" method="post" asp-antiforgery="true" data-cart-form><input type="hidden" name="variantId" value="@l.Variant.Id"><input type="hidden" name="quantity" value="@(l.Quantity + 1)"><button aria-label="One more @p.Name" disabled="@(l.Quantity >= l.Variant.Stock || l.Quantity >= CartService.MaxPerLine)">+</button></form>
+                </div>
+            </div>
+            <div class="line-end"><strong>@India.Rupees(l.Total)</strong><form action="/cart/set" method="post" asp-antiforgery="true" data-cart-form><input type="hidden" name="variantId" value="@l.Variant.Id"><input type="hidden" name="quantity" value="0"><button class="link" aria-label="Remove @p.Name">Remove</button></form></div>
+        </li>
+    }
+    </ul>
+    <div class="cart-end">
+        @if (Model.Coupon is null)
+        {
+            <form class="coupon" action="/cart/coupon" method="post" asp-antiforgery="true" data-cart-form><label class="sr" for="code">Offer code</label><input id="code" name="code" placeholder="Offer code" maxlength="30" autocapitalize="characters"><button class="btn btn-line btn-s">Apply</button></form>
+            @if (Model.CouponMessage is not null) {<p class="field-error" role="alert">@Model.CouponMessage</p>}
+        }
+        else
+        {
+            <form class="coupon-on" action="/cart/coupon" method="post" asp-antiforgery="true" data-cart-form><span><strong>@Model.Coupon.Code</strong> @Model.Coupon.PercentOff% off</span><button class="link">Remove code</button></form>
+        }
+        <dl class="sums">
+            <div><dt>Subtotal</dt><dd>@India.Rupees(Model.Subtotal)</dd></div>
+            @if (Model.Discount > 0) {<div><dt>Offer</dt><dd>−@India.Rupees(Model.Discount)</dd></div>}
+            <div><dt>Delivery</dt><dd>@(Model.Shipping == 0 ? "Free" : India.Rupees(Model.Shipping))</dd></div>
+            <div class="sum-total"><dt>Total</dt><dd>@India.Rupees(Model.Total)</dd></div>
+        </dl>
+        <a class="btn btn-red btn-wide" href="/checkout">Go to checkout</a>
+    </div>
+}
+</div>

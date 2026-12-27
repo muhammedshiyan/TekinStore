@@ -1,0 +1,4 @@
+@{ ViewData["Title"] = "Terms"; var s = Settings.Value; }
+<section class="wrap page prose"><h1>Terms</h1>@if (s.DemoMode) {<p class="alert">Draft wording. Check it with the business before the shop opens.</p>}
+<p>This shop is run by @s.LegalName, @s.Address.</p><h2>Prices</h2><p>Prices are in rupees and include taxes. If we have made an obvious mistake in a price, we will tell you before we send the order.</p><h2>Orders</h2><p>We may call to confirm an order before we dispatch it. If something is out of stock we will offer another choice or cancel the order.</p><h2>Measuring</h2><p>Please check the <a href="/fitting-guide">fitting guide</a> before you order. Ask us if you are not sure a lock fits.</p>
+</section>

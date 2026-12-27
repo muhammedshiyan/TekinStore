@@ -1,0 +1,23 @@
+@model EnquiryForm
+@{ ViewData["Title"] = Model.Kind == EnquiryKind.Warranty ? "Warranty claim" : "Contact"; var s = Settings.Value; }
+<section class="wrap page">
+    <h1>@(Model.Kind == EnquiryKind.Warranty ? "Warranty claim" : "Talk to us")</h1>
+    <div class="split">
+        <form method="post" asp-antiforgery="true" action="/contact" class="form panel">
+            <h2>Send a message</h2>
+            <label asp-for="Kind">What is it about?</label>
+            <select asp-for="Kind"><option value="General">A question</option><option value="Warranty">A warranty claim</option></select>
+            <div class="two"><div><label asp-for="Name">Name</label><input asp-for="Name" autocomplete="name"><span asp-validation-for="Name" class="field-error"></span></div><div><label asp-for="Phone">Mobile number</label><input asp-for="Phone" type="tel" autocomplete="tel"><span asp-validation-for="Phone" class="field-error"></span></div></div>
+            <div class="two"><div><label asp-for="Email">Email <i>optional</i></label><input asp-for="Email" type="email" autocomplete="email"><span asp-validation-for="Email" class="field-error"></span></div><div><label asp-for="OrderNumber">Order number <i>if you have one</i></label><input asp-for="OrderNumber"></div></div>
+            <label asp-for="Message">Message</label><textarea asp-for="Message" rows="5"></textarea><span asp-validation-for="Message" class="field-error"></span>
+            <div class="trap" aria-hidden="true"><label>Website<input name="Website" tabindex="-1" autocomplete="off"></label></div>
+            <button class="btn btn-red">Send message</button>
+        </form>
+        <div class="contact-list">
+            <div><h2>Call</h2><a href="@s.TelLink">@s.Phone</a></div>
+            <div><h2>WhatsApp</h2><a href="@s.WhatsAppLink("Hello Tekin")" target="_blank" rel="noopener">Start a chat</a></div>
+            <div><h2>Visit</h2><p>@s.Address</p>@if (s.MapUrl is not null) {<a href="@s.MapUrl" target="_blank" rel="noopener">Open in Maps</a>}</div>
+            @if (!string.IsNullOrEmpty(s.Email)) {<div><h2>Email</h2><a href="mailto:@s.Email">@s.Email</a></div>}
+        </div>
+    </div>
+</section>

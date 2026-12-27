@@ -1,0 +1,28 @@
+@model TrackPage
+@{
+    ViewData["Title"] = "Track your order"; var s = Settings.Value;
+    OrderStatus[] steps = [OrderStatus.Placed, OrderStatus.Confirmed, OrderStatus.Dispatched, OrderStatus.Delivered];
+}
+<section class="wrap page narrow">
+    <h1>Track your order</h1>
+    <p class="lead">Enter your order number and the mobile number you ordered with.</p>
+    <form method="post" asp-antiforgery="true" class="form panel track">
+        <div><label asp-for="Form.Number">Order number</label><input asp-for="Form.Number" placeholder="TK261226-ABC234" autocapitalize="characters"><span asp-validation-for="Form.Number" class="field-error"></span></div>
+        <div><label asp-for="Form.Phone">Mobile number</label><input asp-for="Form.Phone" type="tel" autocomplete="tel"><span asp-validation-for="Form.Phone" class="field-error"></span></div>
+        <button class="btn btn-red">Track</button>
+    </form>
+    @if (Model.NotFound) {<p class="alert" role="alert">We can't find that order. Check the number and use the same mobile number you ordered with.</p>}
+    @if (Model.Order is { } o)
+    {
+        <div class="result" role="status">
+            <h2>@o.Number</h2>
+            @if (o.Status == OrderStatus.Cancelled) {<p class="alert">This order was cancelled.</p>}
+            else {<ol class="steps">@foreach (var step in steps) {<li class="@(step <= o.Status ? "done" : "")" aria-current="@(step == o.Status ? "step" : null)">@step</li>}</ol>}
+            @if (!string.IsNullOrEmpty(o.Courier)) {<p>Sent with <strong>@o.Courier</strong>@if (!string.IsNullOrEmpty(o.TrackingNumber)) {<text>, docket <strong>@o.TrackingNumber</strong></text>}.</p>}
+            <ul class="mini">@foreach (var i in o.Items) {<li><span>@i.Quantity × @i.ProductName, @i.FinishName</span><strong>@India.Rupees(i.UnitPrice * i.Quantity)</strong></li>}<li><span>Total</span><strong>@India.Rupees(o.Total)</strong></li></ul>
+            <h3>History</h3>
+            <ul class="history">@foreach (var e in o.Events.OrderByDescending(e => e.AtUtc)) {<li><time>@India.Stamp(e.AtUtc)</time><strong>@e.Status</strong>@if (e.Note is not null) {<span>@e.Note</span>}</li>}</ul>
+        </div>
+    }
+    <p><a href="@s.WhatsAppLink("Hello Tekin, please help me track my order. My order number is ")" target="_blank" rel="noopener">Track on WhatsApp instead</a></p>
+</section>

@@ -1,0 +1,139 @@
+@model HomePage
+@{
+    var s = Settings.Value;
+    var promo = s.Promo;
+    var titan = Model.Spotlight.FirstOrDefault();
+}
+<section class="hero" aria-roledescription="carousel" aria-label="Highlights" data-hero>
+    <div class="slide is-on" data-slide>
+        <div class="wrap slide-in">
+            <div class="slide-copy">
+                <h1>Door locks at factory rates</h1>
+                <p>Stainless steel plates, solid levers and a @s.WarrantyYears-year replacement warranty. For your home, your project or your shop.</p>
+                <div class="btns"><a class="btn btn-red" href="/shop">Shop all locks</a><a class="btn btn-ghost" href="/dealers">Dealer rates</a></div>
+            </div>
+            <div class="door door-ink">@LockDrawing.Svg(new LockArt("falcon", "euro", "steel", Label: "Falcon handle set in satin steel"))</div>
+        </div>
+    </div>
+    @if (promo.IsLive)
+    {
+        <div class="slide" data-slide>
+            <div class="wrap slide-in">
+                <div class="slide-copy">
+                    <h2>@promo.Title</h2>
+                    <p>@promo.Text@if (Model.Offer is { } o) {<text> Take @o.PercentOff% off with code <strong>@o.Code</strong>.</text>}</p>
+                    <div class="btns"><a class="btn btn-white" href="/shop?deals=true">See the offers</a><a class="btn btn-ghost" href="/shop/main-door">Main door locks</a></div>
+                </div>
+                <div class="door door-red">@LockDrawing.Svg(new LockArt("kaval", "euro", "black", Label: "Kaval handle set in matt black"))</div>
+            </div>
+        </div>
+    }
+    <div class="slide" data-slide>
+        <div class="wrap slide-in">
+            <div class="slide-copy">
+                <h2>One finish for every door</h2>
+                <p>Packs of five and ten in the same finish, for builders, door makers and whole-home fit-outs.</p>
+                <div class="btns"><a class="btn btn-red" href="/shop/project-packs">See project packs</a><a class="btn btn-ghost" href="/dealers">Ask for a quote</a></div>
+            </div>
+            <div class="door door-pale">@LockDrawing.Svg(new LockArt("titan", "euro", "graphite", Label: "Titan handle set in graphite"))</div>
+        </div>
+    </div>
+    <div class="wrap hero-nav" data-hero-nav hidden><button type="button" data-prev aria-label="Previous slide">←</button><button type="button" data-next aria-label="Next slide">→</button><button type="button" data-pause aria-pressed="false">Pause</button></div>
+    <ul class="wrap facts">
+        <li><partial name="_Icon" model='"shield"' /><span><strong>@s.WarrantyYears years</strong>Replacement warranty</span></li>
+        <li><partial name="_Icon" model='"truck"' /><span><strong>Free delivery</strong>All over India</span></li>
+        <li><partial name="_Icon" model='"clock"' /><span><strong>Same day</strong>Dispatch</span></li>
+    </ul>
+</section>
+
+<section class="wrap block" aria-labelledby="h-cat">
+    <h2 id="h-cat" class="mark">Find your lock</h2>
+    <div class="tiles">
+        <a class="tile tile-big" href="/shop/main-door"><span>Main door locks</span>@LockDrawing.Svg(new LockArt("titan", "euro", "steel"))</a>
+        <a class="tile" href="/shop/bedroom"><span>Bedroom locks</span>@LockDrawing.Svg(new LockArt("zeeta", "lever", "graphite"))</a>
+        <a class="tile" href="/shop/project-packs"><span>Project packs</span>@LockDrawing.Svg(new LockArt("falcon", "euro", "steel", 5))</a>
+        <a class="tile" href="/shop?finish=black"><span>Matt black</span>@LockDrawing.Svg(new LockArt("kaval", "euro", "black"))</a>
+        <a class="tile" href="/shop?finish=antique"><span>Antique brass</span>@LockDrawing.Svg(new LockArt("zeeta", "lever", "antique"))</a>
+    </div>
+</section>
+
+<section class="wrap block" aria-labelledby="h-pop">
+    <div class="block-head"><h2 id="h-pop" class="mark">Most popular</h2><a href="/shop?sort=best-selling">View all locks</a></div>
+    <div class="cards">@foreach (var p in Model.Featured) {<partial name="_Card" model="p" />}</div>
+</section>
+
+@if (promo.IsLive && Model.Packs.Count > 0)
+{
+    <section class="promo" aria-labelledby="h-promo">
+        <div class="wrap">
+            <div class="promo-head">
+                <h2 id="h-promo">@promo.Title</h2>
+                <p>Pack prices for every door in the house.@if (promo.EndsOn is { } end) {<text> Until @end.ToString("d MMMM", System.Globalization.CultureInfo.InvariantCulture).</text>}</p>
+                @if (Model.Offer is { } offer) {<button class="code" type="button" data-copy="@offer.Code"><span>@offer.PercentOff% off</span><strong>@offer.Code</strong><small data-copy-label>Copy code</small></button>}
+            </div>
+            <div class="cards">@foreach (var p in Model.Packs) {<partial name="_Card" model="p" />}</div>
+        </div>
+    </section>
+}
+
+@if (Model.Spotlight.Count > 0)
+{
+    <section class="wrap block" aria-labelledby="h-spot">
+        <h2 id="h-spot" class="mark">A closer look</h2>
+        <div class="spots">
+        @foreach (var p in Model.Spotlight)
+        {
+            var v = p.Variants.OrderBy(x => x.Id).First();
+            <article class="spot">
+                <div class="spot-art">@if (p.Images.OrderBy(i => i.SortOrder).FirstOrDefault() is { } img) {<img src="@img.Path" alt="@p.Name" loading="lazy">} else {@LockDrawing.Svg(new LockArt(p.LeverStyle, p.Keyhole, v.Finish, 1, "lever"))}</div>
+                <div class="spot-copy"><h3>@p.Name</h3><p>@p.Tagline</p><p class="price"><strong>@India.Rupees(v.Price)</strong>@if (v.PercentOff > 0) {<s>@India.Rupees(v.Mrp)</s>}</p><a class="btn btn-dark btn-s" href="/products/@p.Slug">See @p.Name</a></div>
+            </article>
+        }
+        </div>
+    </section>
+}
+
+<section class="dealer" aria-labelledby="h-deal">
+    <div class="wrap dealer-in">
+        <div>
+            <h2 id="h-deal">Selling doors? Sell the lock too.</h2>
+            <p>We supply dealers, distributors and door manufacturers at factory rates, with after-sales service and replacement support.</p>
+            <div class="btns"><a class="btn btn-red" href="/dealers">Become a dealer</a><a class="btn btn-ghost" href="@s.WhatsAppLink("Hello Tekin, I'd like dealer rates for mortise locks.")" target="_blank" rel="noopener">Get a quote on WhatsApp</a></div>
+        </div>
+        <div class="rack" aria-hidden="true">@foreach (var (style, key, finish) in new[] { ("kaval", "euro", "black"), ("titan", "euro", "steel"), ("zeeta", "lever", "antique") }) {<div>@LockDrawing.Svg(new LockArt(style, key, finish))</div>}</div>
+    </div>
+</section>
+
+@if (Model.Reviews.Count > 0)
+{
+    <section class="wrap block" aria-labelledby="h-rev">
+        <h2 id="h-rev" class="mark">What customers say</h2>
+        <div class="reviews">@foreach (var r in Model.Reviews) {<partial name="_Review" model="r" />}</div>
+    </section>
+}
+
+@if (s.Reels.Length > 0)
+{
+    <section class="wrap block" aria-labelledby="h-reel">
+        <div class="block-head"><h2 id="h-reel" class="mark">Watch on Instagram</h2>@if (s.Social.FirstOrDefault(x => x.Name == "Instagram") is { } ig) {<a href="@ig.Url" target="_blank" rel="noopener">Follow us</a>}</div>
+        <div class="reels">@foreach (var r in s.Reels) {<a href="@r.Url" target="_blank" rel="noopener"><partial name="_Icon" model='"play"' /><span>@r.Name</span></a>}</div>
+    </section>
+}
+
+<section class="reach" aria-labelledby="h-reach">
+    <div class="wrap reach-in">
+        <div><h2 id="h-reach" class="mark">Delivered all over India</h2><p>Order here and we dispatch the same day, free of charge. Or come and try the levers yourself.</p>
+            <div class="btns"><a class="btn btn-dark" href="@s.MapUrl" target="_blank" rel="noopener">Visit the shop</a>@foreach (var m in s.Marketplaces) {<a class="btn btn-line" href="@m.Url" target="_blank" rel="noopener">@m.Name</a>}</div></div>
+        @if (s.TransportPartners.Length > 0) {<div class="carriers"><p>We send with</p><ul>@foreach (var t in s.TransportPartners) {<li>@t</li>}</ul></div>}
+    </div>
+</section>
+
+@if (s.FeaturedIn.Length > 0)
+{
+    <section class="wrap block press"><h2 class="mark">Featured in</h2><ul>@foreach (var f in s.FeaturedIn) {<li><a href="@f.Url" target="_blank" rel="noopener">@f.Name</a></li>}</ul></section>
+}
+
+<section class="wrap block guide-teaser" aria-labelledby="h-fit">
+    <div><h2 id="h-fit" class="mark">Will it fit your door?</h2><p>Three measurements tell you. Take them before you order, or send us a photo of your old lock and we'll check.</p><div class="btns"><a class="btn btn-dark" href="/fitting-guide">Read the fitting guide</a><a class="btn btn-line" href="@s.WhatsAppLink("Hello Tekin, can you check which lock fits my door? I'll send a photo.")" target="_blank" rel="noopener">Send a photo</a></div></div>
+    <ol class="measures"><li><strong>Door thickness</strong>Measure the edge of the door.</li><li><strong>Backset</strong>From the door edge to the centre of the keyhole.</li><li><strong>Lock centres</strong>From the lever's pivot to the centre of the keyhole.</li></ol>
+</section>

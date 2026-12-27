@@ -1,0 +1,4 @@
+@{ ViewData["Title"] = "Privacy"; var s = Settings.Value; }
+<section class="wrap page prose"><h1>Privacy</h1>@if (s.DemoMode) {<p class="alert">Draft wording. Check it with the business before the shop opens.</p>}
+<h2>What we keep</h2><p>When you order or write to us we keep your name, mobile number, address, email and GSTIN if you give them, and what you ordered. If you make an account, your password is stored only in scrambled form.</p><h2>Why</h2><p>To deliver your order, answer you, handle warranty claims and keep the bills the law asks for.</p><h2>Who sees it</h2><p>Our team, and the transport company that brings your parcel. We do not sell your details.</p><h2>Cookies</h2><p>We use cookies only to remember your cart and keep you signed in.</p><h2>Your choice</h2><p>Call <a href="@s.TelLink">@s.Phone</a> to see, correct or delete your details.</p>
+</section>

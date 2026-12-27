@@ -1,0 +1,108 @@
+@model ProductPage
+@{
+    var s = Settings.Value;
+    var p = Model.Product;
+    var v = Model.Selected;
+    ViewData["Title"] = p.Name;
+    ViewData["Description"] = p.Tagline + " " + p.Description;
+    var images = p.Images.OrderBy(i => i.SortOrder).ToList();
+    var arts = new List<LockArt> { new(p.LeverStyle, p.Keyhole, v.Finish, p.PackQuantity, Label: $"{p.Name} in {Finishes.Name(v.Finish)}"), new(p.LeverStyle, p.Keyhole, v.Finish, 1, "lever", $"{p.Name} lever, close up"), new(p.LeverStyle, p.Keyhole, v.Finish, 1, "key", $"{p.Name} keyhole, close up") };
+    if (p.PackQuantity > 1) arts.Insert(1, new(p.LeverStyle, p.Keyhole, v.Finish, 1, null, $"One set from the {p.Name}"));
+    var max = Math.Min(v.Stock, CartService.MaxPerLine);
+    var ld = new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org", ["@type"] = "Product", ["name"] = p.Name, ["description"] = p.Description, ["sku"] = v.Sku,
+        ["brand"] = new Dictionary<string, object> { ["@type"] = "Brand", ["name"] = s.Name },
+        ["offers"] = new Dictionary<string, object> { ["@type"] = "Offer", ["priceCurrency"] = "INR", ["price"] = v.Price, ["availability"] = v.Stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" }
+    };
+    if (Model.Reviews.Count > 0) ld["aggregateRating"] = new Dictionary<string, object> { ["@type"] = "AggregateRating", ["ratingValue"] = Math.Round(Model.Average, 2), ["reviewCount"] = Model.Reviews.Count };
+}
+@section Head { <script type="application/ld+json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(ld))</script> }
+<div class="wrap page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/shop">All locks</a><a href="/shop/@p.Category.Slug">@p.Category.Name</a><span aria-current="page">@p.Name</span></nav>
+    <div class="pdp">
+        <div class="gallery" data-gallery>
+            <div class="stage">
+                @if (v.PercentOff > 0) {<span class="off off-big">-@v.PercentOff%</span>}
+                @if (images.Count > 0) { for (var i = 0; i < images.Count; i++) {<div class="shot" data-shot hidden="@(i > 0)"><img src="@images[i].Path" alt="@images[i].Alt"></div>} }
+                else { for (var i = 0; i < arts.Count; i++) {<div class="shot" data-shot hidden="@(i > 0)">@LockDrawing.Svg(arts[i])</div>} }
+            </div>
+            <div class="thumbs">
+                @if (images.Count > 0) { for (var i = 0; i < images.Count; i++) {<button type="button" data-thumb="@i" aria-label="Photo @(i + 1)" aria-pressed="@(i == 0 ? "true" : "false")"><img src="@images[i].Path" alt=""></button>} }
+                else { for (var i = 0; i < arts.Count; i++) {<button type="button" data-thumb="@i" aria-label="@arts[i].Label" aria-pressed="@(i == 0 ? "true" : "false")">@LockDrawing.Svg(arts[i] with { Label = null })</button>} }
+            </div>
+        </div>
+        <div class="buy">
+            <div class="buy-top"><h1>@p.Name</h1><button class="icon-btn" type="button" data-share aria-label="Share this lock"><partial name="_Icon" model='"share"' /></button></div>
+            <p class="lead">@p.Tagline</p>
+            @if (Model.Reviews.Count > 0) {<a class="rating" href="#reviews"><span class="stars" aria-hidden="true">★</span> @Model.Average.ToString("0.0") from @Model.Reviews.Count @(Model.Reviews.Count == 1 ? "review" : "reviews")</a>}
+            <p class="price price-big"><strong>@India.Rupees(v.Price)</strong>@if (v.PercentOff > 0) {<s><span class="sr">MRP </span>@India.Rupees(v.Mrp)</s><em>Save @v.PercentOff%</em>}</p>
+            <p class="hint">Includes all taxes.@(s.DeliveryCharge == 0 || v.Price >= s.FreeDeliveryAbove ? " Free delivery." : "")@if (p.PackQuantity > 1) {<text> That's @India.Rupees(Math.Round(v.Price / p.PackQuantity)) a set.</text>}</p>
+
+            <div class="finishes"><h2>Finish: @Finishes.Name(v.Finish)</h2><ul>@foreach (var x in p.Variants) {<li><a href="?finish=@x.Finish" class="finish" aria-current="@(x.Id == v.Id ? "true" : null)"><span class="dot dot-@x.Finish"></span>@Finishes.Name(x.Finish)@if (x.Stock == 0) {<small>Out of stock</small>}</a></li>}</ul></div>
+
+            @if (v.Stock > 0)
+            {
+                <form action="/cart/add" method="post" asp-antiforgery="true" data-cart-form class="add" id="add">
+                    <input type="hidden" name="variantId" value="@v.Id">
+                    <div class="stepper"><button type="button" data-step="-1" aria-label="One less">−</button><label class="sr" for="quantity">Quantity</label><input id="quantity" name="quantity" type="number" min="1" max="@max" value="1" inputmode="numeric"><button type="button" data-step="1" aria-label="One more">+</button></div>
+                    <button class="btn btn-dark">Add to cart</button>
+                    <button class="btn btn-red" name="buyNow" value="true">Buy it now</button>
+                </form>
+                @if (v.Stock <= 5) {<p class="low">Only @v.Stock left.</p>}
+            }
+            else {<div class="alert">This finish is out of stock. <a href="@s.WhatsAppLink($"Hello Tekin, when will {p.Name} in {Finishes.Name(v.Finish)} be back in stock?")" target="_blank" rel="noopener">Ask us when it's back</a>.</div>}
+
+            @if (Model.Offer is { } offer) {<button class="code code-light" type="button" data-copy="@offer.Code"><span>Extra @offer.PercentOff% off</span><strong>@offer.Code</strong><small data-copy-label>Copy code</small></button>}
+
+            <ul class="promises"><li><partial name="_Icon" model='"shield"' />@s.WarrantyYears-year replacement warranty</li><li><partial name="_Icon" model='"truck"' />Free delivery, dispatched the same day</li></ul>
+            <a class="ask" href="@s.WhatsAppLink($"Hello Tekin, I have a question about the {p.Name} in {Finishes.Name(v.Finish)} ({v.Sku}).")" target="_blank" rel="noopener">Ask about this lock on WhatsApp</a>
+        </div>
+    </div>
+
+    <div class="details">
+        <section><h2 class="mark">About @p.Name</h2><p>@p.Description</p></section>
+        <section><h2 class="mark">Details</h2>
+            <dl class="spec">
+                <div><dt>Type</dt><dd>Mortise handle set</dd></div>
+                <div><dt>Plate</dt><dd>Stainless steel@(p.PlateSize is { Length: > 0 } ? ", " + p.PlateSize : "")</dd></div>
+                <div><dt>Key</dt><dd>@(p.Keyhole == "euro" ? "Euro profile cylinder" : "Traditional lever key")</dd></div>
+                <div><dt>Finish</dt><dd>@Finishes.Name(v.Finish)</dd></div>
+                @if (!string.IsNullOrEmpty(p.Backset)) {<div><dt>Backset</dt><dd>@p.Backset</dd></div>}
+                @if (!string.IsNullOrEmpty(p.DoorThickness)) {<div><dt>Door thickness</dt><dd>@p.DoorThickness</dd></div>}
+                @if (p.PackQuantity > 1) {<div><dt>In the pack</dt><dd>@p.PackQuantity complete sets</dd></div>}
+                <div><dt>Code</dt><dd>@v.Sku</dd></div>
+            </dl>
+            <p><a href="/fitting-guide">Check it fits your door</a></p>
+        </section>
+        <section><h2 class="mark">Delivery and warranty</h2><p>We deliver all over India. Once your order leaves us you'll see the transport company and docket number on the <a href="/track-order">tracking page</a>.</p><p>Every set has a @s.WarrantyYears-year replacement warranty. <a href="/policies/warranty">How to claim</a></p></section>
+    </div>
+
+    <section id="reviews" class="block" aria-labelledby="h-rev">
+        <h2 id="h-rev" class="mark">Reviews</h2>
+        <div class="rev-grid">
+            <div>
+                @if (Model.Reviews.Count > 0)
+                {
+                    <div class="score"><strong>@Model.Average.ToString("0.0")</strong><div>@for (var star = 5; star >= 1; star--) { var n = Model.Reviews.Count(r => r.Rating == star); <div class="bar"><span>@star</span><meter min="0" max="@Model.Reviews.Count" value="@n" aria-label="@star star reviews">@n</meter><span>@n</span></div> }</div></div>
+                    <div class="reviews">@foreach (var r in Model.Reviews) {<partial name="_Review" model="r" />}</div>
+                }
+                else {<p>No reviews yet. If you've fitted a @p.Name, tell others how it went.</p>}
+            </div>
+            <form class="form panel" action="/products/@p.Slug/reviews#reviews" method="post" asp-antiforgery="true">
+                <h3>Write a review</h3>
+                <div asp-validation-summary="ModelOnly" class="alert"></div>
+                <fieldset class="stars-in"><legend>Rating</legend>@for (var i = 5; i >= 1; i--) {<input type="radio" id="r@(i)" name="Review.Rating" value="@i" checked="@(Model.Review.Rating == i)" required><label for="r@(i)" aria-label="@i @(i == 1 ? "star" : "stars")">★</label>}</fieldset>
+                <span asp-validation-for="Review.Rating" class="field-error"></span>
+                <label asp-for="Review.Name">Name</label><input asp-for="Review.Name" autocomplete="name"><span asp-validation-for="Review.Name" class="field-error"></span>
+                <label asp-for="Review.Body">Review</label><textarea asp-for="Review.Body" rows="4"></textarea><span asp-validation-for="Review.Body" class="field-error"></span>
+                <details><summary>Bought it here? Add your order to be marked as a verified buyer</summary><label asp-for="Review.OrderNumber">Order number</label><input asp-for="Review.OrderNumber"><label asp-for="Review.Phone">Phone on the order</label><input asp-for="Review.Phone" type="tel"></details>
+                <div class="trap" aria-hidden="true"><label>Website<input name="Review.Website" tabindex="-1" autocomplete="off"></label></div>
+                <button class="btn btn-dark">Send review</button>
+            </form>
+        </div>
+    </section>
+
+    @if (Model.Related.Count > 0) {<section class="block" aria-labelledby="h-rel"><div class="block-head"><h2 id="h-rel" class="mark">You might also like</h2><a href="/shop">View all locks</a></div><div class="cards">@foreach (var r in Model.Related) {<partial name="_Card" model="r" />}</div></section>}
+</div>
+@if (v.Stock > 0) {<div class="sticky" data-sticky hidden><div class="wrap"><p><strong>@p.Name</strong><span>@Finishes.Name(v.Finish), @India.Rupees(v.Price)</span></p><button class="btn btn-red btn-s" form="add">Add to cart</button></div></div>}

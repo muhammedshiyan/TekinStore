@@ -1,0 +1,12 @@
+@{
+    var path = Context.Request.Path.Value ?? "";
+    string? On(string p) => (p == "/admin" ? path.TrimEnd('/') == p : path.StartsWith(p)) ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>@ViewData["Title"] | Tekin admin</title><link rel="icon" href="~/img/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="~/css/site.css" asp-append-version="true"><link rel="stylesheet" href="~/css/admin.css" asp-append-version="true"></head>
+<body class="admin">
+<header class="side"><a class="logo-link" href="/admin" aria-label="Admin home"><partial name="_Logo" /></a>
+<nav aria-label="Admin"><a href="/admin" aria-current="@On("/admin")">Today</a><a href="/admin/orders" aria-current="@On("/admin/orders")">Orders</a><a href="/admin/products" aria-current="@On("/admin/products")">Products</a><a href="/admin/reviews" aria-current="@On("/admin/reviews")">Reviews</a><a href="/admin/enquiries" aria-current="@On("/admin/enquiries")">Enquiries</a><a href="/admin/coupons" aria-current="@On("/admin/coupons")">Offer codes</a></nav>
+<div class="side-end"><a href="/">View shop</a><form action="/account/logout" method="post" asp-antiforgery="true"><button class="link">Sign out</button></form></div></header>
+<main>@if (TempData["Notice"] is string n) {<p class="notice pad" role="status">@n</p>}@RenderBody()</main>
+</body></html>

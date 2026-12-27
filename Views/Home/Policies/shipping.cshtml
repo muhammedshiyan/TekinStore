@@ -1,0 +1,4 @@
+@{ ViewData["Title"] = "Delivery"; var s = Settings.Value; }
+<section class="wrap page prose"><h1>Delivery</h1>@if (s.DemoMode) {<p class="alert">Draft wording. Check it with the business before the shop opens.</p>}
+<p>We deliver all over India@(s.DeliveryCharge == 0 ? " free of charge" : ""). Orders are dispatched the same day where possible.</p><h2>Tracking</h2><p>When your order leaves us, the transport company and docket number appear on the <a href="/track-order">tracking page</a>.</p>@if (s.TransportPartners.Length > 0) {<h2>Who brings it</h2><p>We send with @string.Join(", ", s.TransportPartners).</p>}
+</section>

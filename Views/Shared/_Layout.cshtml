@@ -1,0 +1,102 @@
+@inject CartService Cart
+@{
+    var s = Settings.Value;
+    var title = ViewData["Title"] as string;
+    var description = ViewData["Description"] as string ?? $"Mortise door locks and handle sets from {s.LegalName}. {s.WarrantyYears}-year replacement warranty and free delivery all over India.";
+    var path = Context.Request.Path.Value ?? "/";
+    string? On(string p) => path.StartsWith(p, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+    var notice = TempData["Notice"] as string;
+}
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@(title is null ? $"{s.LegalName}: mortise door locks and handle sets" : $"{title} | {s.Name}")</title>
+    <meta name="description" content="@description">
+    <meta property="og:title" content="@(title ?? s.LegalName)">
+    <meta property="og:description" content="@description">
+    <link rel="icon" href="~/img/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="~/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+    @await RenderSectionAsync("Head", false)
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+@if (s.DemoMode)
+{
+    <p class="demo">Preview shop. Prices, stock and offers are samples.</p>
+}
+<div class="ticker" aria-label="Shop promises">
+    <div class="ticker-track">
+        @for (var copy = 0; copy < 4; copy++)
+        {
+            <ul aria-hidden="@(copy > 0 ? "true" : null)">@foreach (var a in s.Announcements) {<li>@a</li>}</ul>
+        }
+    </div>
+</div>
+<header class="top">
+    <div class="wrap top-row">
+        <button class="icon-btn menu-btn" type="button" data-open="menu" aria-label="Menu"><partial name="_Icon" model='"menu"' /></button>
+        <a class="logo-link" href="/" aria-label="@s.LegalName home"><partial name="_Logo" /></a>
+        <nav class="main-nav" aria-label="Main">
+            <a href="/shop/main-door" aria-current="@On("/shop/main-door")">Main door</a>
+            <a href="/shop/bedroom" aria-current="@On("/shop/bedroom")">Bedroom</a>
+            <a href="/shop" aria-current="@(path.TrimEnd('/') == "/shop" ? "page" : null)">All locks</a>
+            <a href="/dealers" aria-current="@On("/dealers")">Dealers</a>
+            <a href="/contact" aria-current="@On("/contact")">Contact</a>
+        </nav>
+        <div class="top-tools">
+            <a class="icon-btn" href="/search" data-open="search" aria-label="Search"><partial name="_Icon" model='"search"' /></a>
+            <a class="icon-btn hide-s" href="@(User.IsInRole("Admin") ? "/admin" : "/account")" aria-label="Account"><partial name="_Icon" model='"user"' /></a>
+            <a class="icon-btn cart-btn" href="/cart" data-open="cart" aria-label="Cart"><partial name="_Icon" model='"cart"' /><span class="count" data-cart-count data-empty="@(Cart.Count == 0 ? "true" : "false")">@Cart.Count</span></a>
+            <a class="btn btn-line btn-s hide-m" href="/track-order">Track order</a>
+        </div>
+    </div>
+</header>
+@if (notice is not null)
+{
+    <div class="notice" role="status"><div class="wrap">@notice</div></div>
+}
+<main id="main">@RenderBody()</main>
+
+<footer class="foot">
+    <div class="wrap foot-grid">
+        <div class="foot-brand">
+            <partial name="_Logo" />
+            <p>Mortise locks and handle sets for homes, door makers and dealers. Made to match, backed for @s.WarrantyYears years.</p>
+            <address>@s.Address<br><a href="@s.TelLink">@s.Phone</a>@if (!string.IsNullOrEmpty(s.Email)) {<br><a href="mailto:@s.Email">@s.Email</a>}</address>
+            @if (!string.IsNullOrEmpty(s.Gstin)) {<p class="small">GSTIN @s.Gstin</p>}
+        </div>
+        <nav aria-label="Shop"><h2>Shop</h2><a href="/shop">All locks</a><a href="/shop/main-door">Main door locks</a><a href="/shop/bedroom">Bedroom locks</a><a href="/shop/project-packs">Project packs</a><a href="/shop?deals=true">Offers</a></nav>
+        <nav aria-label="Help"><h2>Help</h2><a href="/track-order">Track order</a><a href="/fitting-guide">Fitting guide</a><a href="/contact?about=warranty">Warranty claim</a><a href="/contact">Contact</a><a href="/account">Your account</a></nav>
+        <nav aria-label="Company"><h2>Company</h2><a href="/story">Our story</a><a href="/dealers">Become a dealer</a>@foreach (var l in s.Social) {<a href="@l.Url" rel="noopener" target="_blank">@l.Name</a>}</nav>
+    </div>
+    <div class="wrap foot-end">
+        <p>© @India.Today.Year @s.LegalName</p>
+        <nav aria-label="Policies"><a href="/policies/warranty">Warranty</a><a href="/policies/shipping">Delivery</a><a href="/policies/returns">Returns</a><a href="/policies/privacy">Privacy</a><a href="/policies/terms">Terms</a></nav>
+    </div>
+</footer>
+
+<a class="chat" href="@s.WhatsAppLink("Hello Tekin, I have a question about a door lock.")" target="_blank" rel="noopener"><partial name="_Icon" model='"chat"' /><span>WhatsApp us</span></a>
+
+<dialog class="sheet sheet-left" id="menu" aria-label="Menu">
+    <div class="sheet-head"><partial name="_Logo" /><button class="icon-btn" type="button" data-close aria-label="Close menu"><partial name="_Icon" model='"close"' /></button></div>
+    <nav class="menu-links"><a href="/shop/main-door">Main door locks</a><a href="/shop/bedroom">Bedroom locks</a><a href="/shop/project-packs">Project packs</a><a href="/shop">All locks</a><a href="/dealers">Dealers</a><a href="/contact">Contact</a><a href="/track-order">Track order</a><a href="/account">Account</a></nav>
+</dialog>
+<dialog class="search-box" id="search" aria-label="Search">
+    <form action="/search" method="get" role="search">
+        <label for="q">Search locks</label>
+        <div class="search-row"><input id="q" name="q" type="search" autocomplete="off" placeholder="Falcon, bedroom, pack…"><button class="btn btn-red">Search</button><button class="icon-btn" type="button" data-close aria-label="Close search"><partial name="_Icon" model='"close"' /></button></div>
+    </form>
+    <div data-suggest aria-live="polite"></div>
+</dialog>
+<dialog class="sheet sheet-right" id="cart" aria-label="Cart">
+    <div class="sheet-head"><h2>Your cart</h2><button class="icon-btn" type="button" data-close aria-label="Close cart"><partial name="_Icon" model='"close"' /></button></div>
+    <div data-cart-body class="cart-body"></div>
+</dialog>
+<form id="csrf" hidden>@Html.AntiForgeryToken()</form>
+<script src="~/js/site.js" asp-append-version="true" defer></script>
+@await RenderSectionAsync("Scripts", false)
+</body>
+</html>

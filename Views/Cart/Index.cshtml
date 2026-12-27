@@ -1,0 +1,3 @@
+@model CartView
+@{ ViewData["Title"] = "Your cart"; }
+<section class="wrap page narrow"><h1>Your cart</h1><div class="cart-body" data-cart-body>@await Html.PartialAsync("_CartBody", Model)</div></section>

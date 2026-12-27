@@ -1,14 +1,18 @@
-﻿# .NET
+# .NET build
 bin/
 obj/
 .vs/
 *.user
 *.suo
 
-# Visual Studio Code
+# IDE
 .vscode/
 
-# Environment and secrets
+# Publish output
+publish/
+Publish/
+
+# Secrets and environment
 .env
 .env.*
 !.env.example

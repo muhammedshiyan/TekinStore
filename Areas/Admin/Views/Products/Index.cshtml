@@ -1,0 +1,4 @@
+@model List<Product>
+@{ ViewData["Title"] = "Products"; }
+<div class="row"><h1>Products</h1><a class="btn btn-red btn-s" href="/admin/products/new">Add a product</a></div>
+<section class="box scroll"><table><tr><th></th><th>Name</th><th>Category</th><th>Finishes</th><th class="n">Price</th><th class="n">Stock</th><th>Shown</th></tr>@foreach (var p in Model) {<tr><td><span class="thumb">@if (p.Variants.Count > 0) {<partial name="_Art" model="p" />}</span></td><td><a href="/admin/products/@p.Id">@p.Name</a></td><td>@p.Category.Name</td><td>@string.Join(", ", p.Variants.Select(v => Finishes.Name(v.Finish)))</td><td class="n">@(p.Variants.Count > 0 ? India.Rupees(p.Variants.Min(v => v.Price)) : "")</td><td class="n">@p.Variants.Sum(v => v.Stock)</td><td>@(p.IsActive ? "Yes" : "Hidden")</td></tr>}</table></section>

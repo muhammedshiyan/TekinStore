@@ -1,0 +1,8 @@
+@{ ViewData["Title"] = "Our story"; var s = Settings.Value; }
+<section class="dealer dealer-hero"><div class="wrap dealer-in"><div><h1>A Kozhikode company that makes doors feel solid</h1><p>@s.LegalName sells mortise locks and handle sets from Nelliparambu, near Mukkam, to homes, dealers and door makers all over India.</p></div><div class="rack rack-one" aria-hidden="true"><div>@LockDrawing.Svg(new LockArt("titan", "euro", "steel"))</div></div></div></section>
+<section class="wrap page prose">
+    <h2>What we make</h2><p>Our range is small on purpose. Falcon, Titan, Kaval and Zeeta each have their own lever, on a long stainless steel plate, in finishes that match from the front door to the last bedroom.</p>
+    <h2>How we sell</h2><p>We sell at factory rates, to the trade and to anyone building or fixing a home. We dispatch the same day and deliver free, all over India.</p>
+    <h2>What happens after</h2><p>Every set has a @s.WarrantyYears-year replacement warranty. If something goes wrong, you call the same number you ordered from: <a href="@s.TelLink">@s.Phone</a>.</p>
+    <div class="btns"><a class="btn btn-red" href="/shop">See the locks</a><a class="btn btn-line" href="@s.MapUrl" target="_blank" rel="noopener">Visit us</a></div>
+</section>

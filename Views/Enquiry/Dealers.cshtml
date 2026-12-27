@@ -1,0 +1,16 @@
+@model EnquiryForm
+@{ ViewData["Title"] = "Dealers and bulk orders"; var s = Settings.Value; }
+<section class="dealer dealer-hero"><div class="wrap dealer-in"><div><h1>Factory rates for the trade</h1><p>For dealers, distributors, door manufacturers and builders. Tell us what you need and we'll call you back with a rate.</p><div class="btns"><a class="btn btn-red" href="#quote">Get a quote</a><a class="btn btn-ghost" href="@s.WhatsAppLink("Hello Tekin, I'd like dealer rates for mortise locks.")" target="_blank" rel="noopener">Ask on WhatsApp</a></div></div>
+<div class="rack" aria-hidden="true">@foreach (var (style, key, finish) in new[] { ("falcon", "euro", "steel"), ("kaval", "euro", "black"), ("titan", "euro", "graphite") }) {<div>@LockDrawing.Svg(new LockArt(style, key, finish))</div>}</div></div></section>
+<section class="wrap block"><h2 class="mark">What you get</h2><ul class="gets"><li><strong>Factory rates</strong>Buy direct, without a middle price.</li><li><strong>@s.WarrantyYears-year replacement warranty</strong>On every set you sell.</li><li><strong>After-sales service</strong>We help with complaints and replacements.</li><li><strong>Free delivery</strong>All over India@(s.TransportPartners.Length > 0 ? ", by " + string.Join(", ", s.TransportPartners) : "").</li></ul></section>
+<section class="wrap block" id="quote">
+    <form method="post" asp-antiforgery="true" action="/dealers#quote" class="form panel narrow-form">
+        <h2>Get a quote</h2>
+        <div class="two"><div><label asp-for="Name">Name</label><input asp-for="Name" autocomplete="name"><span asp-validation-for="Name" class="field-error"></span></div><div><label asp-for="Phone">Mobile number</label><input asp-for="Phone" type="tel" autocomplete="tel"><span asp-validation-for="Phone" class="field-error"></span></div></div>
+        <div class="two"><div><label asp-for="Business">Business name <i>optional</i></label><input asp-for="Business" autocomplete="organization"></div><div><label asp-for="BusinessType">You are a</label><select asp-for="BusinessType"><option>Hardware dealer</option><option>Distributor</option><option>Door manufacturer</option><option>Builder or contractor</option><option>Interior designer</option><option>Home owner</option></select></div></div>
+        <label asp-for="Quantity">How many sets?</label><select asp-for="Quantity"><option>10 to 50</option><option>51 to 200</option><option>201 to 1,000</option><option>More than 1,000</option></select>
+        <label asp-for="Message">Models, finishes and where you are</label><textarea asp-for="Message" rows="4"></textarea><span asp-validation-for="Message" class="field-error"></span>
+        <div class="trap" aria-hidden="true"><label>Website<input name="Website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn btn-red">Send enquiry</button>
+    </form>
+</section>

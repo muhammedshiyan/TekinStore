@@ -1,0 +1,3 @@
+@model Product
+@{ var finish = ViewData["Finish"] as string ?? Model.Variants[0].Finish; var photo = Model.Images.OrderBy(i => i.SortOrder).FirstOrDefault(); }
+@if (photo is not null) {<img src="@photo.Path" alt="@Model.Name" loading="lazy">} else {@LockDrawing.Svg(new LockArt(Model.LeverStyle, Model.Keyhole, finish, Model.PackQuantity))}

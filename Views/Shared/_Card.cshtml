@@ -1,0 +1,27 @@
+@model Product
+@{
+    var variants = Model.Variants.OrderBy(x => x.Id).ToList();
+    var wanted = ViewData["WantFinish"] as string;
+    var v = variants.FirstOrDefault(x => x.Finish == wanted) ?? variants.FirstOrDefault(x => x.Stock > 0) ?? variants[0];
+    var url = $"/products/{Model.Slug}?finish={v.Finish}";
+}
+<article class="card">
+    <a class="card-art" href="@url" tabindex="-1" aria-hidden="true">
+        @if (v.PercentOff > 0) {<span class="off">-@v.PercentOff%</span>}
+        @if (Model.PackQuantity > 1) {<span class="tag">@Model.PackQuantity sets</span>} else if (!string.IsNullOrEmpty(Model.Badge)) {<span class="tag">@Model.Badge</span>}
+        <partial name="_Art" model="Model" view-data='new ViewDataDictionary(ViewData) { ["Finish"] = v.Finish }' />
+    </a>
+    <div class="card-body">
+        <h3><a href="@url">@Model.Name</a></h3>
+        <p class="card-line">@Model.Tagline</p>
+        <ul class="dots" aria-label="Finishes">@foreach (var x in variants) {<li><a class="dot dot-@x.Finish" href="/products/@Model.Slug?finish=@x.Finish" aria-label="@Model.Name in @Finishes.Name(x.Finish)" title="@Finishes.Name(x.Finish)"></a></li>}</ul>
+        <div class="card-buy">
+            <p class="price"><strong>@India.Rupees(v.Price)</strong>@if (v.PercentOff > 0) {<s><span class="sr">MRP </span>@India.Rupees(v.Mrp)</s>}@if (Model.PackQuantity > 1) {<small>@India.Rupees(Math.Round(v.Price / Model.PackQuantity)) a set</small>}</p>
+            @if (v.Stock > 0)
+            {
+                <form action="/cart/add" method="post" asp-antiforgery="true" data-cart-form><input type="hidden" name="variantId" value="@v.Id"><button class="btn btn-dark btn-s" aria-label="Add @Model.Name in @Finishes.Name(v.Finish) to cart">Add to cart</button></form>
+            }
+            else {<span class="sold">Out of stock</span>}
+        </div>
+    </div>
+</article>
